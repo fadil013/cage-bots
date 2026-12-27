@@ -41,7 +41,7 @@ The two robots are tuned to be even: in simulated fights at equal skill, each wi
 ## How a match goes
 
 ```mermaid
-flowchart LR
+flowchart TD
     A([Menu]) --> B[Choose Blaze or Frost]
     B --> C[Round intro]
     C --> D[Fight, 60 seconds]
@@ -56,6 +56,12 @@ flowchart LR
     I -->|No| K([Defeated])
     J --> L[Rematch or menu]
     K --> L
+    classDef red fill:#c8202a,stroke:#ff6b6b,color:#fff
+    classDef blue fill:#1f4fd8,stroke:#7ea2ff,color:#fff
+    classDef gold fill:#ffb81f,stroke:#ffd980,color:#111
+    class D,F red
+    class B,C blue
+    class J gold
 ```
 
 ### The five rounds
@@ -86,6 +92,12 @@ flowchart TD
     I --> J{Special full?}
     J -->|Yes| K[Fire storm or freezing slam]
     J -->|No| A
+    classDef red fill:#c8202a,stroke:#ff6b6b,color:#fff
+    classDef blue fill:#1f4fd8,stroke:#7ea2ff,color:#fff
+    classDef gold fill:#ffb81f,stroke:#ffd980,color:#111
+    class A red
+    class C,D,E blue
+    class G,K gold
 ```
 
 - **Watch the ring on the attack button.** A full ring hits harder. An empty one overheats your weapon.
@@ -108,6 +120,12 @@ flowchart LR
     B --> G[Three.js and WebGL2]
     R --> G
     X --> G
+    classDef red fill:#c8202a,stroke:#ff6b6b,color:#fff
+    classDef blue fill:#1f4fd8,stroke:#7ea2ff,color:#fff
+    classDef gold fill:#ffb81f,stroke:#ffd980,color:#111
+    class M red
+    class S blue
+    class G gold
 ```
 
 The fight rules know nothing about graphics, so the same code runs in Node.js to simulate fights and check the balance.
@@ -126,12 +144,18 @@ The fight rules know nothing about graphics, so the same code runs in Node.js to
 You need Node.js, JDK 21 and the Android SDK (API 36).
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[src/*.js] -->|npm run build| B[web/game.js]
     B -->|Gradle| C[Android app]
     K[Your signing key] --> C
     C --> D[APK to install]
     C --> E[AAB for Google Play]
+    classDef red fill:#c8202a,stroke:#ff6b6b,color:#fff
+    classDef blue fill:#1f4fd8,stroke:#7ea2ff,color:#fff
+    classDef gold fill:#ffb81f,stroke:#ffd980,color:#111
+    class A,B blue
+    class C red
+    class D,E gold
 ```
 
 ```bash
