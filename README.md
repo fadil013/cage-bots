@@ -1,0 +1,152 @@
+<div align="center">
+
+<img src="android/icon-512.png" width="110" alt="Cage Bots icon">
+
+# Cage Bots
+
+**Fire vs ice. Two robots, one steel cage, five rounds.**
+
+A 3D fighting game for Android, made without a game engine.<br>
+The robots, arena, crowd and sounds are all made in code.
+
+[**Download the APK**](https://github.com/fadil013/cage-bots/releases/latest) · Android 7.0 or newer · Works offline
+
+<img src="screenshots/3-freeze.png" alt="Frost freezes Blaze in a block of ice">
+
+</div>
+
+## Overview
+
+Pick a robot and fight the other one. All five rounds are played, and whoever wins three or more is the champion.
+
+| | **BLAZE** | **FROST** |
+|---|---|---|
+| Weapon | Flamethrower | Ice hammer |
+| Style | Faster, burns from a distance | Slower, hits hard up close |
+| Special | Spinning fire storm | Leaping slam that freezes |
+| Health | 220 | 220 |
+
+The two robots are tuned to be even: in simulated fights at equal skill, each wins about half.
+
+## Screenshots
+
+| Choose your robot | Flamethrower |
+|---|---|
+| ![Menu with both robots](screenshots/6-menu.png) | ![Blaze burns Frost](screenshots/1-fire.png) |
+| **Fire storm** | **Ice hammer** |
+| ![Blaze spins with fire](screenshots/2-storm.png) | ![Frost swings the hammer](screenshots/4-hammer.png) |
+| **K.O.** | **Champion** |
+| ![Knockout](screenshots/5-ko.png) | ![Champion screen](screenshots/7-champion.png) |
+
+## How a match goes
+
+```mermaid
+flowchart LR
+    A([Menu]) --> B[Choose Blaze or Frost]
+    B --> C[Round intro]
+    C --> D[Fight, 60 seconds]
+    D --> E{How does it end?}
+    E -->|Health hits zero| F[K.O.]
+    E -->|Time runs out| G[More health left wins]
+    F --> H{Round 5 done?}
+    G --> H
+    H -->|No| C
+    H -->|Yes| I{Won 3 or more?}
+    I -->|Yes| J([Champion])
+    I -->|No| K([Defeated])
+    J --> L[Rematch or menu]
+    K --> L
+```
+
+### The five rounds
+
+| Round | Name | What changes |
+|---|---|---|
+| 1 | Warm Up | Just the two robots |
+| 2 | Fire Jets | Flames shoot from the floor vents |
+| 3 | Saw Blades | Blades rise from the floor |
+| 4 | Power Rush | Crates keep dropping |
+| 5 | Final Rage | More damage, with jets and saws together |
+
+## How to win
+
+```mermaid
+flowchart TD
+    A[You attack] --> B{Where does it land?}
+    B -->|Front| C[Armoured: x0.6]
+    B -->|Side| D[x1.45]
+    B -->|Back| E[x1.9]
+    C --> F{Is the enemy open?}
+    D --> F
+    E --> F
+    F -->|Stunned, frozen, overheated or mid-swing| G[Counter: extra x1.55]
+    F -->|No| H[Normal hit]
+    G --> I[Damage charges your special]
+    H --> I
+    I --> J{Special full?}
+    J -->|Yes| K[Fire storm or freezing slam]
+    J -->|No| A
+```
+
+- **Watch the ring on the attack button.** A full ring hits harder. An empty one overheats your weapon.
+- **Don't ram head-on.** It gets blocked and stuns you. Ram the side or back.
+- **Grab the crates.** They repair you or charge your special.
+
+**Controls:** drag on the left to drive. Attack, Ram and Special are on the right.
+
+## How it works
+
+```mermaid
+flowchart LR
+    T[Touch input] --> M[main.js<br>game loop, camera, HUD]
+    M --> S[sim.js<br>fight rules and computer opponent]
+    S -->|positions and events| M
+    M --> B[bots.js<br>robots]
+    M --> R[arena.js<br>cage, lights, crowd]
+    M --> X[fx.js<br>fire, ice, sparks]
+    M --> U[audio.js<br>sounds]
+    B --> G[Three.js and WebGL2]
+    R --> G
+    X --> G
+```
+
+The fight rules know nothing about graphics, so the same code runs in Node.js to simulate fights and check the balance.
+
+| Part | Made with |
+|---|---|
+| 3D graphics | Three.js 0.170, WebGL2 |
+| Game code | JavaScript |
+| Menus and buttons | HTML, CSS |
+| Sounds | Generated with Python and NumPy |
+| Android app | Kotlin, WebView |
+| Build | esbuild, Gradle, R8 |
+
+## Build it yourself
+
+You need Node.js, JDK 21 and the Android SDK (API 36).
+
+```mermaid
+flowchart LR
+    A[src/*.js] -->|npm run build| B[web/game.js]
+    B -->|Gradle| C[Android app]
+    K[Your signing key] --> C
+    C --> D[APK to install]
+    C --> E[AAB for Google Play]
+```
+
+```bash
+npm install
+npm run build
+cd android
+./gradlew assembleRelease bundleRelease
+```
+
+Signing needs your own `android/keystore.properties` and key. They are not in this repo.
+
+**Check the balance**
+
+```bash
+node even.mjs 200     # both robots at equal skill, target about 50%
+node skill.mjs 50     # button masher, weak, average and strong players
+node balance.mjs 60   # win rate per round
+```
