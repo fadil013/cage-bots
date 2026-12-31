@@ -1,8 +1,7 @@
-// fairness: both robots with the same skill and the same rules. node even.mjs N [red damage] ; shows how often red wins
-import { Fight, ROUNDS, BOTS } from './src/sim.js';
-const N = +process.argv[2] || 200, M = process.argv[3] ? process.argv.slice(3).map(Number) : [1];
-for (const m of M) { const out = []; let W = 0, C = 0;
-  for (const sk of [.3, .5, .7]) { const row = [];
-    for (let r = 0; r < 5; r++) { let w = 0; for (let n = 0; n < N; n++) { const type = n % 2 ? 'red' : 'blue', f = new Fight(type, r), br = { t: 0, mode: 'go', side: 1, wait: 0 }, th = f.think.bind(f), se = f.seek.bind(f); f.me.mult = f.foe.mult = 1; if (m !== 1) (type === 'red' ? f.me : f.foe).mult = m; f.think = (b, foe, dt, brain) => th(b, foe, dt, brain, sk); f.seek = (b, foe, o) => se(b, foe, o, sk);
-        while (!f.over) { f.step(1 / 60, f.seek(f.me, f.foe, f.think(f.me, f.foe, 1 / 60, br))); f.events.length = 0; } w += f.over.winner.type === 'red'; } W += w; C += N; row.push(Math.round(w / N * 100)); } out.push('skill ' + sk + ': ' + row.join('/')); }
-  console.log('red damage x' + m, 'red wins', (W / C * 100).toFixed(1) + '%', '|', out.join(' | ')); }
+// fairness: every robot against every other one, same skill, same rules. node even.mjs N
+import { Fight, IDS } from './src/sim.js';
+const N = +process.argv[2] || 60, W = Object.fromEntries(IDS.map(a => [a, {}])); let len = 0, ko = 0, games = 0;
+const run = (a, b, r, sk) => { const f = new Fight(a, b, r), br = { t: 0, mode: 'go', side: 1, wait: 0 }, th = f.think.bind(f), se = f.seek.bind(f); f.me.mult = f.foe.mult = 1; f.think = (p, q, dt, brain) => th(p, q, dt, brain, sk); f.seek = (p, q, o) => se(p, q, o, sk);
+  while (!f.over) { f.step(1 / 60, f.seek(f.me, f.foe, f.think(f.me, f.foe, 1 / 60, br))); f.events.length = 0; for (const p of [f.me, f.foe]) if (![p.x, p.z, p.hp, p.h].every(Number.isFinite) || Math.hypot(p.x, p.z) > 13.5) throw new Error('broken ' + a + b); } len += f.t; ko += f.over.ko; games++; return f.over.winner.type; };
+for (const a of IDS) for (const b of IDS) if (a < b) { let w = 0, n = 0; for (const sk of [.3, .5, .7, .9]) for (let r = 0; r < 5; r++) for (let i = 0; i < N / 20; i++) { w += (i % 2 ? run(a, b, r, sk) : run(b, a, r, sk)) === a; n++; } W[a][b] = w / n * 100; W[b][a] = 100 - w / n * 100; }
+for (const a of IDS) { const v = Object.values(W[a]); console.log(a.padEnd(7), 'wins', (v.reduce((x, y) => x + y) / v.length).toFixed(0) + '%', '|', IDS.filter(b => b !== a).map(b => b + ' ' + W[a][b].toFixed(0)).join(', ')); } console.log('average fight', (len / games).toFixed(0) + 's', 'knock-outs', (ko / games * 100).toFixed(0) + '%');

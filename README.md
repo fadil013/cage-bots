@@ -4,7 +4,7 @@
 
 # Cage Bots
 
-**Fire vs ice. Two robots, one steel cage, five rounds.**
+**Five robots, one steel cage, five rounds.**
 
 A 3D fighting game for Android, made without a game engine.<br>
 The robots, arena, crowd and sounds are all made in code.
@@ -17,18 +17,21 @@ The robots, arena, crowd and sounds are all made in code.
 
 ## Overview
 
-Pick a robot and fight the other one. All five rounds are played, and whoever wins three or more is the champion.
+Pick one of five robots and fight a rival. All five rounds are played, and whoever wins three or more is the champion.
 
-| | **BLAZE** | **FROST** |
+| Robot | Weapon | Style |
 |---|---|---|
-| Weapon | Flamethrower | Ice hammer |
-| Style | Faster, burns from a distance | Slower, hits hard up close |
-| Special | Spinning fire storm | Leaping slam that freezes |
-| Health | 220 | 220 |
+| **BLAZE** | Flamethrower | Burns from a distance |
+| **FROST** | Ice hammer | Slower, hits hard and freezes |
+| **VOLT** | Lightning | The fastest, zaps from range |
+| **RIPPER** | Giant saw | Gets close and cuts deep |
+| **TITAN** | Tank cannon | The slowest, shoots across the cage |
 
-The two robots are tuned to be even: in simulated fights at equal skill, each wins about half.
+Every robot has 220 health and its own special attack. They are tuned to be even: in simulated fights at equal skill, each wins about half.
 
 ## Screenshots
+
+From version 1.0, with Blaze and Frost. Version 1.1 adds the other three robots, brighter lights and a bigger crowd.
 
 | Choose your robot | Flamethrower |
 |---|---|
@@ -42,8 +45,9 @@ The two robots are tuned to be even: in simulated fights at equal skill, each wi
 
 ```mermaid
 flowchart TD
-    A([Menu]) --> B[Choose Blaze or Frost]
-    B --> C[Round intro]
+    A([Menu]) --> B[Choose your robot]
+    B --> V[Versus screen]
+    V --> C[Round intro]
     C --> D[Fight, 60 seconds]
     D --> E{How does it end?}
     E -->|Health hits zero| F[K.O.]
@@ -60,7 +64,7 @@ flowchart TD
     classDef blue fill:#1f4fd8,stroke:#7ea2ff,color:#fff
     classDef gold fill:#ffb81f,stroke:#ffd980,color:#111
     class D,F red
-    class B,C blue
+    class B,V,C blue
     class J gold
 ```
 
@@ -90,7 +94,7 @@ flowchart TD
     G --> I[Damage charges your special]
     H --> I
     I --> J{Special full?}
-    J -->|Yes| K[Fire storm or freezing slam]
+    J -->|Yes| K[Use your robot's special]
     J -->|No| A
     classDef red fill:#c8202a,stroke:#ff6b6b,color:#fff
     classDef blue fill:#1f4fd8,stroke:#7ea2ff,color:#fff
@@ -170,7 +174,7 @@ Signing needs your own `android/keystore.properties` and key. They are not in th
 **Check the balance**
 
 ```bash
-node even.mjs 200     # both robots at equal skill, target about 50%
+node even.mjs 200     # every robot against every other one, target about 50%
 node skill.mjs 50     # button masher, weak, average and strong players
-node balance.mjs 60   # win rate per round
+node tune.mjs blaze frost   # find the damage factor that makes a pair even
 ```

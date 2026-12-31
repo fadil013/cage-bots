@@ -1,0 +1,5 @@
+// finds PAIR in src/sim.js: the damage factor that makes one pairing a 50:50 fight. node tune.mjs blaze frost
+import { Fight, PAIR } from './src/sim.js';
+const [a, b] = process.argv.slice(2), run = (x, y, r, sk) => { const f = new Fight(x, y, r), br = { t: 0, mode: 'go', side: 1, wait: 0 }, th = f.think.bind(f), se = f.seek.bind(f); f.me.mult = f.foe.mult = 1; f.think = (p, q, dt, brain) => th(p, q, dt, brain, sk); f.seek = (p, q, o) => se(p, q, o, sk); while (!f.over) { f.step(1 / 60, f.seek(f.me, f.foe, f.think(f.me, f.foe, 1 / 60, br))); f.events.length = 0; } return f.over.winner.type === a; };
+let k = Math.log(PAIR[a + b] || 1), sum = 0, m = 0; for (let i = 0; i < 13; i++) { PAIR[a + b] = Math.exp(k); let w = 0, n = 0; for (const sk of [.3, .5, .7, .9]) for (let r = 0; r < 5; r++) for (let j = 0; j < 20; j++) { w += j % 2 ? run(a, b, r, sk) : run(b, a, r, sk); n++; } k -= (w / n - .5) * (i < 4 ? .6 : .2); if (i > 4) { sum += k; m++; } }
+console.log(`${a}${b}: ${Math.exp(sum / m).toFixed(3)},`);

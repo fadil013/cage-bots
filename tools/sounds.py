@@ -47,6 +47,8 @@ h = np.arange(int(1.5 * SR)) / SR; S['horn'] = (nn(np.tanh(2.2 * sum(np.sin(2 * 
 S['servo'] = (nn(np.sin(2 * np.pi * np.cumsum(np.linspace(240, 720, int(.26 * SR))) / SR) * .6 + .4 * bp(noise(.26)[:int(.26 * SR)], 900, 3000)) * env(int(.26 * SR), .02, .08), .5)
 S['dash'] = (nn(bp(noise(.6), 150, 1800) * env(int(.6 * SR), .05, .5) + .6 * np.sin(2 * np.pi * np.cumsum(np.linspace(70, 210, int(.6 * SR))) / SR) * env(int(.6 * SR), .05, .3)), .8)
 S['click'] = (nn(ring(.09, [(900, 1, 50), (1700, .5, 70)])), .5)
+zt = np.arange(int(.34 * SR)) / SR; S['zap'] = (nn(np.tanh(3 * np.sin(2 * np.pi * np.cumsum(1900 * np.exp(-zt * 9) + 180) / SR)) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 63 * zt + 9 * zt * noise(.34)[:len(zt)] * .05))) * np.exp(-zt * 9) + .7 * bp(noise(.34)[:len(zt)], 2500, 8000) * np.exp(-zt * 13)), .7)
+S['shot'] = (nn(ring(.7, [(62, 2.2, 9), (118, 1.1, 12), (240, .5, 18)]) + 1.8 * lp(dec(noise(.7), 20), 1500) + .5 * dec(noise(.7), 80)), .9)
 out = {}
 for k, (x, g) in S.items():
     b = io.BytesIO(); w = wave.open(b, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((nn(x) * g * 32000).astype('<i2').tobytes()); w.close(); out[k] = base64.b64encode(b.getvalue()).decode()
